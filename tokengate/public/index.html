@@ -31,16 +31,48 @@
     }
 
     section {
-      margin-bottom: 40px;
+      margin-bottom: 20px;
+      background: #161b27;
+      border: 1px solid #1e2737;
+      border-radius: 12px;
+      overflow: hidden;
     }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e2737;
+      background: #1a2035;
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .card-icon.blue  { background: #1e3a8a22; color: #60a5fa; }
+    .card-icon.green { background: #14532d22; color: #4ade80; }
+    .card-icon.amber { background: #78350f22; color: #fbbf24; }
 
     h2 {
       font-size: 13px;
       font-weight: 600;
       color: #cbd5e1;
-      margin-bottom: 14px;
+      margin: 0;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    .card-body {
+      padding: 18px;
     }
 
     form {
@@ -90,19 +122,21 @@
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      border: 1px solid #1e2737;
+      border-radius: 8px;
     }
 
     table {
       width: 100%;
       min-width: 420px;
       border-collapse: collapse;
-      background: #161b27;
+      background: #0f1117;
       border-radius: 8px;
       overflow: hidden;
     }
 
     thead th {
-      background: #1a2035;
+      background: #161b27;
       color: #94a3b8;
       font-weight: 600;
       text-align: left;
@@ -272,7 +306,11 @@
 
   <!-- TOKENS SECTION -->
   <section>
-    <h2>Tokens</h2>
+    <div class="card-header">
+      <span class="card-icon blue">🔑</span>
+      <h2>Tokens</h2>
+    </div>
+    <div class="card-body">
     <form id="token-form">
       <input type="text" id="token-service" placeholder="Service name (e.g. github)" required />
       <input type="text" id="token-value" placeholder="Token value" required />
@@ -291,15 +329,20 @@
         </tr>
       </thead>
       <tbody id="token-body">
-        <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+        <tr class="empty-row"><td colspan="5">Loading...</td></tr>
       </tbody>
     </table>
+    </div>
     </div>
   </section>
 
   <!-- ENV VARS SECTION -->
   <section>
-    <h2>Env Vars</h2>
+    <div class="card-header">
+      <span class="card-icon green">🌿</span>
+      <h2>Env Vars</h2>
+    </div>
+    <div class="card-body">
     <form id="env-form">
       <input type="text" id="env-name" placeholder="Variable name (e.g. DATABASE_URL)" required />
       <input type="text" id="env-value" placeholder="Value" required />
@@ -321,12 +364,17 @@
       </tbody>
     </table>
     </div>
+    </div>
   </section>
 
   <!-- REQUEST LOG SECTION -->
   <section>
-    <h2>Request Log</h2>
-    <p class="auto-refresh-note">Auto-refreshes every 10 seconds</p>
+    <div class="card-header">
+      <span class="card-icon amber">📋</span>
+      <h2>Request Log</h2>
+      <span class="auto-refresh-note" style="margin-left:auto;">auto-refresh 10s</span>
+    </div>
+    <div class="card-body">
     <div class="table-wrap">
     <table id="log-table">
       <thead>
@@ -342,6 +390,7 @@
         <tr class="empty-row"><td colspan="5">Loading...</td></tr>
       </tbody>
     </table>
+    </div>
     </div>
   </section>
 
