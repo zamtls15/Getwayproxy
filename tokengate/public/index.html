@@ -11,7 +11,7 @@
       background: #0f1117;
       color: #e2e8f0;
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 16px;
+      font-size: 14px;
       padding: 16px;
       min-height: 100vh;
     }
@@ -26,7 +26,7 @@
 
     .subtitle {
       color: #64748b;
-      font-size: 16px;
+      font-size: 13px;
       margin-bottom: 32px;
     }
 
@@ -35,7 +35,7 @@
     }
 
     h2 {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 600;
       color: #cbd5e1;
       margin-bottom: 14px;
@@ -80,7 +80,7 @@
       padding: 0 18px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 500;
       transition: background 0.15s;
     }
@@ -106,8 +106,8 @@
       color: #94a3b8;
       font-weight: 600;
       text-align: left;
-      padding: 12px 14px;
-      font-size: 16px;
+      padding: 10px 14px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       border-bottom: 1px solid #2d3748;
@@ -123,7 +123,7 @@
     tbody tr:hover { background: #1c2236; }
 
     td {
-      padding: 14px;
+      padding: 10px 14px;
       vertical-align: middle;
       white-space: nowrap;
     }
@@ -131,19 +131,19 @@
     .masked {
       font-family: monospace;
       color: #94a3b8;
-      font-size: 16px;
+      font-size: 13px;
     }
 
     .status-on {
       color: #22c55e;
       font-weight: 600;
-      font-size: 16px;
+      font-size: 12px;
     }
 
     .status-off {
       color: #ef4444;
       font-weight: 600;
-      font-size: 16px;
+      font-size: 12px;
     }
 
     /* Toggle Switch — 44px minimum tap target */
@@ -195,17 +195,45 @@
       background: transparent;
       border: 1px solid #374151;
       color: #94a3b8;
-      padding: 0 14px;
-      min-height: 44px;
+      padding: 5px 12px;
+      min-height: 36px;
       border-radius: 5px;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 12px;
       transition: border-color 0.15s, color 0.15s;
     }
 
     button.btn-delete:hover {
       border-color: #ef4444;
       color: #ef4444;
+    }
+
+    button.btn-copy {
+      background: transparent;
+      border: 1px solid #374151;
+      color: #94a3b8;
+      padding: 5px 12px;
+      min-height: 36px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    button.btn-copy:hover {
+      border-color: #4f6ef7;
+      color: #4f6ef7;
+    }
+
+    button.btn-copy.copied {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+
+    .action-cell {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .empty-row td {
@@ -218,22 +246,22 @@
     .log-time {
       color: #64748b;
       font-family: monospace;
-      font-size: 16px;
+      font-size: 12px;
     }
 
-    .result-allowed { color: #22c55e; font-weight: 600; font-size: 16px; }
-    .result-blocked { color: #ef4444; font-weight: 600; font-size: 16px; }
-    .result-notfound { color: #f59e0b; font-weight: 600; font-size: 16px; }
+    .result-allowed { color: #22c55e; font-weight: 600; font-size: 12px; }
+    .result-blocked { color: #ef4444; font-weight: 600; font-size: 12px; }
+    .result-notfound { color: #f59e0b; font-weight: 600; font-size: 12px; }
 
     .auto-refresh-note {
-      font-size: 16px;
+      font-size: 12px;
       color: #475569;
       margin-bottom: 10px;
     }
 
     .error-msg {
       color: #ef4444;
-      font-size: 16px;
+      font-size: 13px;
       margin-top: 4px;
     }
   </style>
@@ -259,6 +287,7 @@
           <th>Token</th>
           <th>Status</th>
           <th>Actions</th>
+          <th>Copy URL</th>
         </tr>
       </thead>
       <tbody id="token-body">
@@ -361,6 +390,9 @@
           <td>
             <button class="btn-delete" onclick="deleteToken('${escHtml(t.service)}')">Delete</button>
           </td>
+          <td>
+            <button class="btn-copy" onclick="copyGatewayUrl('${escHtml(t.service)}', this)">Copy URL</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -382,6 +414,18 @@
     async function deleteToken(service) {
       const res = await fetch(`/api/tokens/${encodeURIComponent(service)}`, { method: 'DELETE' });
       if (res.ok) await loadTokens();
+    }
+
+    function copyGatewayUrl(service, btn) {
+      const url = window.location.origin + '/api/gateway/' + encodeURIComponent(service);
+      navigator.clipboard.writeText(url).then(() => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy URL';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
     }
 
     document.getElementById('token-form').addEventListener('submit', async (e) => {
