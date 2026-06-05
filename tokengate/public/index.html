@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenGate</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f1117;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      padding: 32px 24px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 40px;
+    }
+
+    section {
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      background: #1e2330;
+      border: 1px solid #2d3748;
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      flex: 1;
+      min-width: 140px;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #4f6ef7;
+    }
+
+    input[type="text"]::placeholder {
+      color: #475569;
+    }
+
+    button.btn-add {
+      background: #4f6ef7;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    button.btn-add:hover { background: #3b5bdb; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #161b27;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    thead th {
+      background: #1a2035;
+      color: #94a3b8;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1e2737;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #1c2236; }
+
+    td {
+      padding: 10px 14px;
+      vertical-align: middle;
+    }
+
+    .masked {
+      font-family: monospace;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .status-on {
+      color: #22c55e;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .status-off {
+      color: #ef4444;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Toggle Switch */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+    }
+
+    .toggle input { display: none; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #ef4444;
+      border-radius: 22px;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    input:checked + .slider { background: #22c55e; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    .toggle-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button.btn-delete {
+      background: transparent;
+      border: 1px solid #374151;
+      color: #94a3b8;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    button.btn-delete:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .empty-row td {
+      color: #475569;
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .log-time {
+      color: #64748b;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .result-allowed { color: #22c55e; font-weight: 600; font-size: 12px; }
+    .result-blocked { color: #ef4444; font-weight: 600; font-size: 12px; }
+    .result-notfound { color: #f59e0b; font-weight: 600; font-size: 12px; }
+
+    .auto-refresh-note {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>TokenGate</h1>
+  <p class="subtitle">Personal API Gateway — manage tokens, env vars, and request logs</p>
+
+  <!-- TOKENS SECTION -->
+  <section>
+    <h2>Tokens</h2>
+    <form id="token-form">
+      <input type="text" id="token-service" placeholder="Service name (e.g. github)" required />
+      <input type="text" id="token-value" placeholder="Token value" required />
+      <button type="submit" class="btn-add">Add Token</button>
+    </form>
+    <div id="token-error" class="error-msg"></div>
+    <table id="token-table">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Token</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="token-body">
+        <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ENV VARS SECTION -->
+  <section>
+    <h2>Env Vars</h2>
+    <form id="env-form">
+      <input type="text" id="env-name" placeholder="Variable name (e.g. DATABASE_URL)" required />
+      <input type="text" id="env-value" placeholder="Value" required />
+      <button type="submit" class="btn-add">Add Env Var</button>
+    </form>
+    <div id="env-error" class="error-msg"></div>
+    <table id="env-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Value</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="env-body">
+        <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- REQUEST LOG SECTION -->
+  <section>
+    <h2>Request Log</h2>
+    <p class="auto-refresh-note">Auto-refreshes every 10 seconds</p>
+    <table id="log-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Service</th>
+          <th>Result</th>
+          <th>Endpoint</th>
+          <th>Called By</th>
+        </tr>
+      </thead>
+      <tbody id="log-body">
+        <tr class="empty-row"><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+    function mask(value) {
+      if (!value || value.length <= 4) return '****';
+      return '****' + value.slice(-4);
+    }
+
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString();
+      } catch (e) {
+        return isoString;
+      }
+    }
+
+    // ---- TOKENS ----
+
+    async function loadTokens() {
+      const res = await fetch('/api/tokens');
+      const tokens = await res.json();
+      const body = document.getElementById('token-body');
+
+      if (!tokens.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="4">No tokens yet</td></tr>';
+        return;
+      }
+
+      body.innerHTML = tokens.map(t => `
+        <tr>
+          <td>${escHtml(t.service)}</td>
+          <td class="masked">${mask(t.token)}</td>
+          <td>
+            <div class="toggle-cell">
+              <label class="toggle">
+                <input type="checkbox" ${t.status === 'ON' ? 'checked' : ''}
+                  onchange="toggleToken('${escHtml(t.service)}', this)" />
+                <span class="slider"></span>
+              </label>
+              <span class="${t.status === 'ON' ? 'status-on' : 'status-off'}">${t.status}</span>
+            </div>
+          </td>
+          <td>
+            <button class="btn-delete" onclick="deleteToken('${escHtml(t.service)}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function toggleToken(service, checkbox) {
+      const newStatus = checkbox.checked ? 'ON' : 'OFF';
+      const res = await fetch(`/api/tokens/${encodeURIComponent(service)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) {
+        await loadTokens();
+      } else {
+        checkbox.checked = !checkbox.checked;
+      }
+    }
+
+    async function deleteToken(service) {
+      const res = await fetch(`/api/tokens/${encodeURIComponent(service)}`, { method: 'DELETE' });
+      if (res.ok) await loadTokens();
+    }
+
+    document.getElementById('token-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const service = document.getElementById('token-service').value.trim();
+      const token = document.getElementById('token-value').value.trim();
+      const errorEl = document.getElementById('token-error');
+      errorEl.textContent = '';
+
+      const res = await fetch('/api/tokens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service, token, status: 'ON' })
+      });
+
+      if (res.ok) {
+        document.getElementById('token-service').value = '';
+        document.getElementById('token-value').value = '';
+        await loadTokens();
+      } else {
+        const data = await res.json();
+        errorEl.textContent = data.error || 'Failed to add token';
+      }
+    });
+
+    // ---- ENV VARS ----
+
+    async function loadEnvVars() {
+      const res = await fetch('/api/env');
+      const vars = await res.json();
+      const body = document.getElementById('env-body');
+
+      if (!vars.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="4">No env vars yet</td></tr>';
+        return;
+      }
+
+      body.innerHTML = vars.map(v => `
+        <tr>
+          <td>${escHtml(v.name)}</td>
+          <td class="masked">${mask(v.value)}</td>
+          <td>
+            <div class="toggle-cell">
+              <label class="toggle">
+                <input type="checkbox" ${v.status === 'ON' ? 'checked' : ''}
+                  onchange="toggleEnvVar('${escHtml(v.name)}', this)" />
+                <span class="slider"></span>
+              </label>
+              <span class="${v.status === 'ON' ? 'status-on' : 'status-off'}">${v.status}</span>
+            </div>
+          </td>
+          <td>
+            <button class="btn-delete" onclick="deleteEnvVar('${escHtml(v.name)}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function toggleEnvVar(name, checkbox) {
+      const newStatus = checkbox.checked ? 'ON' : 'OFF';
+      const res = await fetch(`/api/env/${encodeURIComponent(name)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) {
+        await loadEnvVars();
+      } else {
+        checkbox.checked = !checkbox.checked;
+      }
+    }
+
+    async function deleteEnvVar(name) {
+      const res = await fetch(`/api/env/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      if (res.ok) await loadEnvVars();
+    }
+
+    document.getElementById('env-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('env-name').value.trim();
+      const value = document.getElementById('env-value').value.trim();
+      const errorEl = document.getElementById('env-error');
+      errorEl.textContent = '';
+
+      const res = await fetch('/api/env', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, value, status: 'ON' })
+      });
+
+      if (res.ok) {
+        document.getElementById('env-name').value = '';
+        document.getElementById('env-value').value = '';
+        await loadEnvVars();
+      } else {
+        const data = await res.json();
+        errorEl.textContent = data.error || 'Failed to add env var';
+      }
+    });
+
+    // ---- LOGS ----
+
+    async function loadLogs() {
+      const res = await fetch('/api/logs');
+      const logs = await res.json();
+      const body = document.getElementById('log-body');
+
+      if (!logs.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="5">No requests logged yet</td></tr>';
+        return;
+      }
+
+      body.innerHTML = logs.map(l => {
+        const resultClass = l.result === 'ALLOWED' ? 'result-allowed'
+          : l.result === 'BLOCKED' ? 'result-blocked'
+          : 'result-notfound';
+        return `
+          <tr>
+            <td class="log-time">${formatTime(l.timestamp)}</td>
+            <td>${escHtml(l.service)}</td>
+            <td class="${resultClass}">${escHtml(l.result)}</td>
+            <td class="masked">${escHtml(l.endpoint)}</td>
+            <td>${escHtml(l.calledBy)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial load
+    loadTokens();
+    loadEnvVars();
+    loadLogs();
+
+    // Auto-refresh logs every 10 seconds
+    setInterval(loadLogs, 10000);
+  </script>
+</body>
+</html>

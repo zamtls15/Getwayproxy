@@ -1,0 +1,107 @@
+Project: TokenGate — Personal API Gateway
+
+Build this exactly as described. Do not add anything not listed. Do not make assumptions. If something is unclear, stop and ask before writing code.
+
+---
+
+Stack:
+- Runtime: Node.js
+- Framework: Express.js
+- Database: @replit/database (Replit DB — key/value store)
+- Frontend: Vanilla HTML + CSS + vanilla JavaScript in one file (public/index.html)
+- No TypeScript, No React, No Tailwind, No build step, No bundler
+
+---
+
+Exact folder structure — create every file listed, nothing more:
+
+tokengate/
+├── server.js        → starts Express, mounts routes, serves public folder
+├── routes.js        → all API route definitions, imports gateway and db
+├── gateway.js       → token lookup and allow/block logic only
+├── db.js            → ALL Replit DB read/write here and nowhere else
+└── public/
+   └── index.html   → full UI, single file, fetches API with vanilla JS
+
+---
+
+db.js rules:
+- Every function must have a comment above it explaining what to replace if switching databases
+- Export these exact functions and no others:
+ - getAllTokens()
+ - addToken(service, token, status)
+ - updateTokenStatus(service, status)
+ - deleteToken(service)
+ - getAllEnvVars()
+ - addEnvVar(name, value, status)
+ - updateEnvVarStatus(name, status)
+ - deleteEnvVar(name)
+ - addLog(service, result, endpoint, calledBy)
+ - getLogs(limit)
+
+---
+
+API routes — exact endpoints:
+
+Tokens:
+- GET /api/tokens → return all tokens
+- POST /api/tokens → body: { service, token, status } → add new token
+- PATCH /api/tokens/:service → body: { status } → update ON or OFF only
+- DELETE /api/tokens/:service → delete token
+
+Env Vars:
+- GET /api/env → return all env vars
+- POST /api/env → body: { name, value, status } → add new env var
+- PATCH /api/env/:name → body: { status } → update ON or OFF only
+- DELETE /api/env/:name → delete env var
+
+Gateway:
+- GET /api/gateway/:service → check if service is ON, return token if yes, return 403 if no
+
+Logs:
+- GET /api/logs → return last 50 logs
+
+---
+
+gateway.js rules:
+- Only one job: receive a service name, call db.js to check status, return token or block
+- If status is ON → return { allowed: true, token: "..." }
+- If status is OFF → return { allowed: false, reason: "Service is OFF" } with HTTP 403
+- If service not found → return { allowed: false, reason: "Service not found" } with HTTP 404
+- Always call addLog() after every request regardless of result
+
+---
+
+UI rules (public/index.html):
+- Three sections on one page: Tokens, Env Vars, Request Log
+- Tokens section: table with columns — Service, Token (masked, show only last 4 chars), Status, Actions. Add form above table with two inputs (Service, Token) and a submit button. Status defaults to ON when added
+- Env Vars section: table with columns — Name, Value (masked, show only last 4 chars), Status, Actions. Add form above table with two inputs (Name, Value) and a submit button. Status defaults to ON when added
+- Request Log section: table with columns — Time, Service, Result, Endpoint, Called By. Auto refreshes every 10 seconds
+- Toggle switch on each row — clicking it calls PATCH and flips ON to OFF or OFF to ON immediately without page reload
+- Delete button on each row
+- No CSS framework — write plain CSS. Clean, minimal, dark theme. Color for ON is green, OFF is red
+- All API calls use fetch() — no axios, no jQuery
+
+---
+
+Data shape stored in Replit DB:
+
+Tokens key pattern: token:github → value:
+{ "service": "github", "token": "ghp_xxx", "status": "ON", "added": "2026-06-05", "lastUsed": "2026-06-05" }
+
+Env vars key pattern: env:DATABASE_URL → value:
+{ "name": "DATABASE_URL", "value": "postgres://xxx", "status": "ON", "added": "2026-06-05" }
+
+Log key pattern: log:1717612345678 (timestamp as key) → value:
+{ "service": "github", "result": "ALLOWED", "endpoint": "/api/gateway/github", "calledBy": "CLI", "timestamp": "2026-06-05T09:14:02Z" }
+
+---
+
+Hard rules — follow exactly:
+- Do not install any package not listed above
+- Do not create any file not listed above
+- Do not use async/await inconsistently — pick one style and use it everywhere
+- Do not hardcode any values — use variables
+- Every route must have basic error handling with try/catch and return a JSON error response
+- Test that the app runs before saying it is done
+- When finished, tell me the exact URL of the gateway endpoint I should point my tools to
