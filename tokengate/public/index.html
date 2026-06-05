@@ -11,81 +11,56 @@
       background: #0f1117;
       color: #e2e8f0;
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 16px;
-      padding: 16px;
+      font-size: 14px;
+      padding: 32px 24px;
       min-height: 100vh;
     }
 
-    header {
-      margin-bottom: 24px;
-    }
-
     h1 {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       color: #f8fafc;
+      margin-bottom: 4px;
       letter-spacing: -0.3px;
     }
 
     .subtitle {
       color: #64748b;
-      font-size: 14px;
-      margin-top: 4px;
+      font-size: 13px;
+      margin-bottom: 40px;
     }
 
-    /* Card grid — single column mobile, 2-col desktop */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 768px) {
-      body { padding: 32px 24px; }
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      /* Log section spans full width */
-      .card-log {
-        grid-column: 1 / -1;
-      }
-    }
-
-    .card {
-      background: #161b27;
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid #1e2737;
+    section {
+      margin-bottom: 48px;
     }
 
     h2 {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
-      color: #94a3b8;
+      color: #cbd5e1;
+      margin-bottom: 14px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 16px;
+      letter-spacing: 0.5px;
     }
 
-    /* Forms — stack vertically, full width */
     form {
       display: flex;
-      flex-direction: column;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     input[type="text"] {
-      width: 100%;
       background: #1e2330;
       border: 1px solid #2d3748;
       color: #e2e8f0;
-      padding: 14px 16px;
-      border-radius: 8px;
-      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
       outline: none;
+      flex: 1;
+      min-width: 140px;
       transition: border-color 0.15s;
-      -webkit-appearance: none;
     }
 
     input[type="text"]:focus {
@@ -97,57 +72,38 @@
     }
 
     button.btn-add {
-      width: 100%;
-      min-height: 48px;
       background: #4f6ef7;
       color: #fff;
       border: none;
-      padding: 0 20px;
-      border-radius: 8px;
+      padding: 8px 18px;
+      border-radius: 6px;
       cursor: pointer;
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 500;
       transition: background 0.15s;
-      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
     }
 
-    button.btn-add:active { background: #3b5bdb; }
-
-    @media (min-width: 768px) {
-      button.btn-add {
-        width: auto;
-        align-self: flex-start;
-        padding: 0 24px;
-      }
-    }
-
-    /* Scrollable table wrapper */
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 8px;
-    }
+    button.btn-add:hover { background: #3b5bdb; }
 
     table {
       width: 100%;
-      min-width: 440px;
       border-collapse: collapse;
-      background: #1a2035;
+      background: #161b27;
       border-radius: 8px;
       overflow: hidden;
     }
 
     thead th {
-      background: #1e2740;
-      color: #64748b;
+      background: #1a2035;
+      color: #94a3b8;
       font-weight: 600;
       text-align: left;
-      padding: 12px 14px;
+      padding: 10px 14px;
       font-size: 12px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       border-bottom: 1px solid #2d3748;
-      white-space: nowrap;
     }
 
     tbody tr {
@@ -159,28 +115,34 @@
     tbody tr:hover { background: #1c2236; }
 
     td {
-      padding: 14px;
+      padding: 10px 14px;
       vertical-align: middle;
-      font-size: 15px;
-      white-space: nowrap;
     }
 
     .masked {
       font-family: monospace;
       color: #94a3b8;
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .status-on  { color: #22c55e; font-weight: 700; font-size: 13px; }
-    .status-off { color: #ef4444; font-weight: 700; font-size: 13px; }
+    .status-on {
+      color: #22c55e;
+      font-weight: 600;
+      font-size: 12px;
+    }
 
-    /* Toggle — large thumb-friendly */
+    .status-off {
+      color: #ef4444;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Toggle Switch */
     .toggle {
       position: relative;
       display: inline-block;
-      width: 52px;
-      height: 28px;
-      flex-shrink: 0;
+      width: 40px;
+      height: 22px;
     }
 
     .toggle input { display: none; }
@@ -190,172 +152,148 @@
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
       background: #ef4444;
-      border-radius: 28px;
+      border-radius: 22px;
       transition: background 0.2s;
     }
 
     .slider::before {
       content: '';
       position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 4px;
-      bottom: 4px;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
       background: #fff;
       border-radius: 50%;
       transition: transform 0.2s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
     }
 
     input:checked + .slider { background: #22c55e; }
-    input:checked + .slider::before { transform: translateX(24px); }
+    input:checked + .slider::before { transform: translateX(18px); }
 
     .toggle-cell {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     button.btn-delete {
-      min-height: 36px;
       background: transparent;
       border: 1px solid #374151;
       color: #94a3b8;
-      padding: 6px 14px;
-      border-radius: 6px;
+      padding: 5px 12px;
+      border-radius: 5px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 12px;
       transition: border-color 0.15s, color 0.15s;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    button.btn-delete:active {
+    button.btn-delete:hover {
       border-color: #ef4444;
       color: #ef4444;
-    }
-
-    @media (hover: hover) {
-      button.btn-delete:hover {
-        border-color: #ef4444;
-        color: #ef4444;
-      }
-      button.btn-add:hover { background: #3b5bdb; }
     }
 
     .empty-row td {
       color: #475569;
       font-style: italic;
       text-align: center;
-      padding: 24px;
-      white-space: normal;
+      padding: 20px;
     }
 
     .log-time {
       color: #64748b;
       font-family: monospace;
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    .result-allowed  { color: #22c55e; font-weight: 700; font-size: 13px; }
-    .result-blocked  { color: #ef4444; font-weight: 700; font-size: 13px; }
-    .result-notfound { color: #f59e0b; font-weight: 700; font-size: 13px; }
+    .result-allowed { color: #22c55e; font-weight: 600; font-size: 12px; }
+    .result-blocked { color: #ef4444; font-weight: 600; font-size: 12px; }
+    .result-notfound { color: #f59e0b; font-weight: 600; font-size: 12px; }
 
-    .refresh-note {
-      font-size: 13px;
+    .auto-refresh-note {
+      font-size: 12px;
       color: #475569;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .error-msg {
       color: #ef4444;
-      font-size: 14px;
-      margin-top: -4px;
+      font-size: 13px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>TokenGate</h1>
-    <p class="subtitle">Personal API Gateway</p>
-  </header>
+  <h1>TokenGate</h1>
+  <p class="subtitle">Personal API Gateway — manage tokens, env vars, and request logs</p>
 
-  <div class="grid">
+  <!-- TOKENS SECTION -->
+  <section>
+    <h2>Tokens</h2>
+    <form id="token-form">
+      <input type="text" id="token-service" placeholder="Service name (e.g. github)" required />
+      <input type="text" id="token-value" placeholder="Token value" required />
+      <button type="submit" class="btn-add">Add Token</button>
+    </form>
+    <div id="token-error" class="error-msg"></div>
+    <table id="token-table">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Token</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="token-body">
+        <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-    <!-- TOKENS CARD -->
-    <div class="card">
-      <h2>Tokens</h2>
-      <form id="token-form">
-        <input type="text" id="token-service" placeholder="Service name (e.g. github)" autocomplete="off" />
-        <input type="text" id="token-value" placeholder="Token value" autocomplete="off" />
-        <div id="token-error" class="error-msg"></div>
-        <button type="submit" class="btn-add">Add Token</button>
-      </form>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Service</th>
-              <th>Token</th>
-              <th>Status</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="token-body">
-            <tr class="empty-row"><td colspan="4">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <!-- ENV VARS SECTION -->
+  <section>
+    <h2>Env Vars</h2>
+    <form id="env-form">
+      <input type="text" id="env-name" placeholder="Variable name (e.g. DATABASE_URL)" required />
+      <input type="text" id="env-value" placeholder="Value" required />
+      <button type="submit" class="btn-add">Add Env Var</button>
+    </form>
+    <div id="env-error" class="error-msg"></div>
+    <table id="env-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Value</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="env-body">
+        <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-    <!-- ENV VARS CARD -->
-    <div class="card">
-      <h2>Env Vars</h2>
-      <form id="env-form">
-        <input type="text" id="env-name" placeholder="Variable name (e.g. DATABASE_URL)" autocomplete="off" />
-        <input type="text" id="env-value" placeholder="Value" autocomplete="off" />
-        <div id="env-error" class="error-msg"></div>
-        <button type="submit" class="btn-add">Add Env Var</button>
-      </form>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Value</th>
-              <th>Status</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="env-body">
-            <tr class="empty-row"><td colspan="4">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- REQUEST LOG CARD -->
-    <div class="card card-log">
-      <h2>Request Log</h2>
-      <p class="refresh-note">Auto-refreshes every 10 seconds</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Service</th>
-              <th>Result</th>
-              <th>Endpoint</th>
-              <th>Called By</th>
-            </tr>
-          </thead>
-          <tbody id="log-body">
-            <tr class="empty-row"><td colspan="5">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </div>
+  <!-- REQUEST LOG SECTION -->
+  <section>
+    <h2>Request Log</h2>
+    <p class="auto-refresh-note">Auto-refreshes every 10 seconds</p>
+    <table id="log-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Service</th>
+          <th>Result</th>
+          <th>Endpoint</th>
+          <th>Called By</th>
+        </tr>
+      </thead>
+      <tbody id="log-body">
+        <tr class="empty-row"><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
   <script>
     function mask(value) {
@@ -363,18 +301,14 @@
       return '****' + value.slice(-4);
     }
 
-    function formatTime(iso) {
-      if (!iso) return '';
-      try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
-    }
-
-    function escHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString();
+      } catch (e) {
+        return isoString;
+      }
     }
 
     // ---- TOKENS ----
@@ -383,10 +317,12 @@
       const res = await fetch('/api/tokens');
       const tokens = await res.json();
       const body = document.getElementById('token-body');
+
       if (!tokens.length) {
         body.innerHTML = '<tr class="empty-row"><td colspan="4">No tokens yet</td></tr>';
         return;
       }
+
       body.innerHTML = tokens.map(t => `
         <tr>
           <td>${escHtml(t.service)}</td>
@@ -415,26 +351,31 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
-      if (res.ok) { await loadTokens(); } else { checkbox.checked = !checkbox.checked; }
+      if (res.ok) {
+        await loadTokens();
+      } else {
+        checkbox.checked = !checkbox.checked;
+      }
     }
 
     async function deleteToken(service) {
-      await fetch(`/api/tokens/${encodeURIComponent(service)}`, { method: 'DELETE' });
-      await loadTokens();
+      const res = await fetch(`/api/tokens/${encodeURIComponent(service)}`, { method: 'DELETE' });
+      if (res.ok) await loadTokens();
     }
 
     document.getElementById('token-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const service = document.getElementById('token-service').value.trim();
-      const token   = document.getElementById('token-value').value.trim();
+      const token = document.getElementById('token-value').value.trim();
       const errorEl = document.getElementById('token-error');
       errorEl.textContent = '';
-      if (!service || !token) { errorEl.textContent = 'Both fields are required'; return; }
+
       const res = await fetch('/api/tokens', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ service, token, status: 'ON' })
       });
+
       if (res.ok) {
         document.getElementById('token-service').value = '';
         document.getElementById('token-value').value = '';
@@ -451,10 +392,12 @@
       const res = await fetch('/api/env');
       const vars = await res.json();
       const body = document.getElementById('env-body');
+
       if (!vars.length) {
         body.innerHTML = '<tr class="empty-row"><td colspan="4">No env vars yet</td></tr>';
         return;
       }
+
       body.innerHTML = vars.map(v => `
         <tr>
           <td>${escHtml(v.name)}</td>
@@ -483,26 +426,31 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
-      if (res.ok) { await loadEnvVars(); } else { checkbox.checked = !checkbox.checked; }
+      if (res.ok) {
+        await loadEnvVars();
+      } else {
+        checkbox.checked = !checkbox.checked;
+      }
     }
 
     async function deleteEnvVar(name) {
-      await fetch(`/api/env/${encodeURIComponent(name)}`, { method: 'DELETE' });
-      await loadEnvVars();
+      const res = await fetch(`/api/env/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      if (res.ok) await loadEnvVars();
     }
 
     document.getElementById('env-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name    = document.getElementById('env-name').value.trim();
-      const value   = document.getElementById('env-value').value.trim();
+      const name = document.getElementById('env-name').value.trim();
+      const value = document.getElementById('env-value').value.trim();
       const errorEl = document.getElementById('env-error');
       errorEl.textContent = '';
-      if (!name || !value) { errorEl.textContent = 'Both fields are required'; return; }
+
       const res = await fetch('/api/env', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, value, status: 'ON' })
       });
+
       if (res.ok) {
         document.getElementById('env-name').value = '';
         document.getElementById('env-value').value = '';
@@ -519,19 +467,21 @@
       const res = await fetch('/api/logs');
       const logs = await res.json();
       const body = document.getElementById('log-body');
+
       if (!logs.length) {
         body.innerHTML = '<tr class="empty-row"><td colspan="5">No requests logged yet</td></tr>';
         return;
       }
+
       body.innerHTML = logs.map(l => {
-        const rc = l.result === 'ALLOWED' ? 'result-allowed'
-                 : l.result === 'BLOCKED'  ? 'result-blocked'
-                 : 'result-notfound';
+        const resultClass = l.result === 'ALLOWED' ? 'result-allowed'
+          : l.result === 'BLOCKED' ? 'result-blocked'
+          : 'result-notfound';
         return `
           <tr>
             <td class="log-time">${formatTime(l.timestamp)}</td>
             <td>${escHtml(l.service)}</td>
-            <td class="${rc}">${escHtml(l.result)}</td>
+            <td class="${resultClass}">${escHtml(l.result)}</td>
             <td class="masked">${escHtml(l.endpoint)}</td>
             <td>${escHtml(l.calledBy)}</td>
           </tr>
@@ -539,9 +489,21 @@
       }).join('');
     }
 
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial load
     loadTokens();
     loadEnvVars();
     loadLogs();
+
+    // Auto-refresh logs every 10 seconds
     setInterval(loadLogs, 10000);
   </script>
 </body>
