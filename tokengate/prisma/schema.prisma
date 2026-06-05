@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Token {
+  id        Int      @id @default(autoincrement())
+  service   String   @unique
+  token     String
+  status    String   @default("ON")
+  added     String
+  lastUsed  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EnvVar {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  value     String
+  status    String   @default("ON")
+  added     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  service   String
+  result    String
+  endpoint  String
+  calledBy  String
+  timestamp DateTime @default(now())
+}

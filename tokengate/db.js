@@ -1,107 +1,118 @@
-const Database = require("@replit/database");
-const db = new Database();
+// All database reads and writes are here and nowhere else.
+// To switch databases: change the Sequelize dialect and DATABASE_URL below.
+// To add/change columns: edit models.js — sequelize.sync({ alter: true }) applies it on next start.
 
-// TOKENS
-// To switch databases: replace the db.get/set/delete calls below with your DB client's read/write/delete calls.
-// Token keys follow the pattern: token:<service>
+const { Sequelize } = require("sequelize");
+const { defineModels } = require("./models");
+
+const sequelize = new Sequelize(process.env.DATABASE_URL, {
+  dialect: "postgres",
+  dialectModule: require("pg"),
+  logging: false,
+  dialectOptions: {
+    ssl: {
+      require: true,
+      rejectUnauthorized: false,
+    },
+  },
+});
+
+const { Token, EnvVar, Log } = defineModels(sequelize);
+
+// Auto-migrate: creates or updates tables to match the schema on every start.
+// alter: true safely adds new columns without dropping existing data.
+async function syncDatabase() {
+  await sequelize.sync({ alter: true });
+  console.log("Database schema synced");
+}
+
+// ---- TOKENS ----
+// To switch databases: replace Token.findAll/create/update/destroy calls with your ORM's equivalent.
 
 async function getAllTokens() {
-  const keys = await db.list("token:");
-  const entries = await Promise.all(keys.map((key) => db.get(key)));
-  return entries.filter(Boolean);
+  const rows = await Token.findAll({ order: [["createdAt", "ASC"]] });
+  return rows.map((r) => r.toJSON());
 }
 
 async function addToken(service, token, status) {
-  const key = `token:${service}`;
   const now = new Date().toISOString().split("T")[0];
-  const record = {
-    service,
-    token,
-    status,
-    added: now,
-    lastUsed: now,
-  };
-  await db.set(key, record);
-  return record;
+  const [record] = await Token.upsert(
+    { service, token, status, added: now, lastUsed: now },
+    { returning: true }
+  );
+  return record.toJSON();
 }
 
 async function updateTokenStatus(service, status) {
-  const key = `token:${service}`;
-  const existing = await db.get(key);
-  if (!existing) return null;
-  existing.status = status;
-  await db.set(key, existing);
-  return existing;
+  const record = await Token.findOne({ where: { service } });
+  if (!record) return null;
+  record.status = status;
+  await record.save();
+  return record.toJSON();
 }
 
 async function deleteToken(service) {
-  const key = `token:${service}`;
-  await db.delete(key);
+  await Token.destroy({ where: { service } });
 }
 
-// ENV VARS
-// To switch databases: replace the db.get/set/delete calls below with your DB client's read/write/delete calls.
-// Env var keys follow the pattern: env:<name>
+// ---- ENV VARS ----
+// To switch databases: replace EnvVar.findAll/create/update/destroy calls with your ORM's equivalent.
 
 async function getAllEnvVars() {
-  const keys = await db.list("env:");
-  const entries = await Promise.all(keys.map((key) => db.get(key)));
-  return entries.filter(Boolean);
+  const rows = await EnvVar.findAll({ order: [["createdAt", "ASC"]] });
+  return rows.map((r) => r.toJSON());
 }
 
 async function addEnvVar(name, value, status) {
-  const key = `env:${name}`;
   const now = new Date().toISOString().split("T")[0];
-  const record = {
-    name,
-    value,
-    status,
-    added: now,
-  };
-  await db.set(key, record);
-  return record;
+  const [record] = await EnvVar.upsert(
+    { name, value, status, added: now },
+    { returning: true }
+  );
+  return record.toJSON();
 }
 
 async function updateEnvVarStatus(name, status) {
-  const key = `env:${name}`;
-  const existing = await db.get(key);
-  if (!existing) return null;
-  existing.status = status;
-  await db.set(key, existing);
-  return existing;
+  const record = await EnvVar.findOne({ where: { name } });
+  if (!record) return null;
+  record.status = status;
+  await record.save();
+  return record.toJSON();
 }
 
 async function deleteEnvVar(name) {
-  const key = `env:${name}`;
-  await db.delete(key);
+  await EnvVar.destroy({ where: { name } });
 }
 
-// LOGS
-// To switch databases: replace the db.get/set/delete calls below with your DB client's read/write/delete calls.
-// Log keys follow the pattern: log:<timestamp-ms>
+// ---- LOGS ----
+// To switch databases: replace Log.create/findAll calls with your ORM's equivalent.
 
 async function addLog(service, result, endpoint, calledBy) {
-  const timestamp = Date.now();
-  const key = `log:${timestamp}`;
-  const record = {
-    service,
-    result,
-    endpoint,
-    calledBy,
-    timestamp: new Date(timestamp).toISOString(),
-  };
-  await db.set(key, record);
-  return record;
+  const record = await Log.create({ service, result, endpoint, calledBy });
+  return record.toJSON();
 }
 
 async function getLogs(limit) {
-  const keys = await db.list("log:");
-  const sorted = keys.sort().reverse().slice(0, limit);
-  const entries = await Promise.all(sorted.map((key) => db.get(key)));
-  return entries.filter(Boolean);
+  const rows = await Log.findAll({
+    order: [["timestamp", "DESC"]],
+    limit,
+  });
+  return rows.map((r) => {
+    const j = r.toJSON();
+    return {
+      service: j.service,
+      result: j.result,
+      endpoint: j.endpoint,
+      calledBy: j.calledBy,
+      timestamp: j.timestamp instanceof Date
+        ? j.timestamp.toISOString()
+        : j.timestamp,
+    };
+  });
 }
 
 module.exports = {
+  syncDatabase,
   getAllTokens,
   addToken,
   updateTokenStatus,
